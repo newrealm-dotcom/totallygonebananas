@@ -11,8 +11,8 @@ function supabaseConnectSources(): string {
 
 /**
  * Script hosts are this site, Google Analytics (loaded through Google Tag Manager),
- * and Microsoft Clarity. No strict-dynamic: a nonce'd loader must not be able to
- * pull in scripts from any other host.
+ * Microsoft Clarity, and the Silktide consent manager on jsDelivr.
+ * No strict-dynamic: a nonce'd loader must not be able to pull in scripts from any other host.
  */
 export function contentSecurityPolicy(nonce: string): string {
   const isDev = process.env.NODE_ENV === "development";
@@ -28,6 +28,7 @@ export function contentSecurityPolicy(nonce: string): string {
     "https://scripts.clarity.ms",
     "https://*.clarity.ms",
     "https://challenges.cloudflare.com",
+    "https://cdn.jsdelivr.net",
     isDev ? "'unsafe-eval'" : "",
   ]
     .filter(Boolean)
@@ -50,7 +51,7 @@ export function contentSecurityPolicy(nonce: string): string {
   return [
     "default-src 'self'",
     `script-src ${scriptSrc}`,
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
     `connect-src ${connectSrc}`,

@@ -127,6 +127,89 @@ const clarityInit = CLARITY_PROJECT_ID
 
 const themeInit = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t="light"}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","light")}})();`;
 
+const silktideConsentCss = `#stcm-wrapper {
+  --boxShadow: -5px 5px 10px 0px #00000012, 0px 0px 50px 0px #0000001a;
+  --fontFamily: Helvetica Neue, Segoe UI, Arial, sans-serif;
+  --primaryColor: #401D19;
+  --backgroundColor: #FFFFFF;
+  --textColor: #401D19;
+  --backdropBackgroundColor: #00000080;
+  --backdropBackgroundBlur: 5px;
+  --iconColor: #401D19;
+  --iconBackgroundColor: #FFFFFF;
+}`;
+
+const silktideConsentInit = `(function() {
+  if (window.__stcmWatch) return;
+  window.__stcmWatch = 1;
+  var config = {
+    backdrop: { show: true },
+    icon: { position: "bottomLeft" },
+    prompt: { position: "bottomRight" },
+    consentTypes: [
+      {
+        id: "essential",
+        label: "Essential",
+        description: "<p>These cookies are necessary for the website to function properly and cannot be switched off. They help with things like logging in and setting your privacy preferences.</p>",
+        required: true,
+        onAccept: function() {
+          console.log("Add logic for the required Essential consent type here");
+        }
+      },
+      {
+        id: "analytics",
+        label: "Analytics",
+        description: "<p>These cookies help us improve the site by tracking which pages are most popular and how visitors move around the site.</p>",
+        required: false,
+        defaultValue: true,
+        gtag: "analytics_storage"
+      },
+      {
+        id: "marketing",
+        label: "Marketing",
+        description: "<p>These cookies are used by us and our advertising partners to show you relevant ads on this site and elsewhere, and to measure how those campaigns perform.</p>",
+        required: false,
+        gtag: ["ad_storage", "ad_user_data", "ad_personalization"]
+      }
+    ],
+    text: {
+      prompt: {
+        description: "<p>We use cookies on our site to enhance your user experience, provide personalized content, and analyze our traffic.</p>",
+        acceptAllButtonText: "Accept all",
+        acceptAllButtonAccessibleLabel: "Accept all cookies",
+        rejectNonEssentialButtonText: "Reject non-essential",
+        rejectNonEssentialButtonAccessibleLabel: "Reject all non-essential cookies",
+        preferencesButtonText: "Preferences",
+        preferencesButtonAccessibleLabel: "Toggle preferences"
+      },
+      preferences: {
+        title: "Customize your cookie preferences",
+        description: "<p>We respect your right to privacy. You can choose not to allow some types of cookies. Your cookie preferences will apply across our website.</p>",
+        saveButtonText: "Save and close",
+        saveButtonAccessibleLabel: "Save your cookie preferences",
+        creditLinkText: "Get this banner for free",
+        creditLinkAccessibleLabel: "Get this banner for free"
+      }
+    }
+  };
+  var stable = 0;
+  var tries = 0;
+  function mount() {
+    if (!window.silktideConsentManager || !document.body) return false;
+    var el = document.getElementById("stcm-wrapper");
+    if (el && el.isConnected) return true;
+    window.silktideConsentManager.init(config);
+    el = document.getElementById("stcm-wrapper");
+    return !!(el && el.isConnected);
+  }
+  var timer = setInterval(function() {
+    tries++;
+    if (mount()) stable++;
+    else stable = 0;
+    if (stable >= 15 || tries > 100) clearInterval(timer);
+  }, 100);
+})();`;
+
 const GROW_FAVES_SITE_ID = "U2l0ZTpjMzIzODNmYi0zM2U4LTQ1YzgtODNhZC1jYzkxOWM1Yzg5M2Y=";
 /** Delay Grow until idle/interaction so lab TBT and Best Practices stay clean. Real visitors still get Faves. */
 const growInit = `(function(){
@@ -196,6 +279,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     >
       <head>
         <link rel="alternate" type="application/rss+xml" title="Totally Gone Bananas" href={`${site}/feed.xml`} />
+        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          id="silktide-consent-manager-css"
+          href="https://cdn.jsdelivr.net/gh/silktide/consent-manager@v2.0.1/silktide-consent-manager.css"
+          integrity="sha384-EdMq+R+YOnsbelo08wPenoTlnxbAyxI11NMIxzugx/qAsbh64KcOkqxYqq6pfvO/"
+          crossOrigin="anonymous"
+        />
+        <style id="silktide-consent-manager-overrides" dangerouslySetInnerHTML={{ __html: silktideConsentCss }} />
+        <Script
+          id="silktide-consent-manager-js"
+          src="https://cdn.jsdelivr.net/gh/silktide/consent-manager@v2.0.1/silktide-consent-manager.js"
+          integrity="sha384-5Pt34uiIbCsvfiiZXoLi4HRf/YBXjr9c8e+gYeVo9smUaInNHYVtc8NZ8wUnXJIq"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+          nonce={nonce}
+        />
+        <script id="silktide-consent-manager-init" nonce={nonce} dangerouslySetInnerHTML={{ __html: silktideConsentInit }} />
       </head>
       <body>
         <noscript>
